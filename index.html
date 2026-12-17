@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>弹一下自嘲熊屁股！</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="app">
+    <!-- Top HUD -->
+    <header class="hud-top">
+      <div class="brand-badge">
+        <span class="brand-dot" aria-hidden="true"></span>
+        <h1>自嘲熊弹屁股</h1>
+        <span class="total-pill" id="totalCounter" title="累计拍打次数">已弹 <strong>0</strong> 下</span>
+      </div>
+
+      <div class="hud-controls">
+        <div class="segmented" role="tablist" aria-label="游戏模式">
+          <button class="seg-btn active" id="modeFreeBtn" role="tab" aria-selected="true" data-mode="free">自由拍拍</button>
+          <button class="seg-btn" id="modeChallengeBtn" role="tab" aria-selected="false" data-mode="challenge">10秒狂拍</button>
+        </div>
+
+        <button class="icon-btn" id="soundToggleBtn" title="切换音效" aria-label="切换音效">
+          <span class="sound-icon" id="soundIcon">🔊</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Challenge HUD Banner (visible in 10s challenge mode) -->
+    <div class="challenge-bar hidden" id="challengeBar">
+      <div class="challenge-stat">
+        <span class="label">剩余时间</span>
+        <span class="value" id="challengeTimer">10.0s</span>
+      </div>
+      <div class="challenge-progress-wrap">
+        <div class="challenge-progress-fill" id="challengeProgressFill"></div>
+      </div>
+      <div class="challenge-stat">
+        <span class="label">本次得分</span>
+        <span class="value" id="challengeScore">0</span>
+      </div>
+      <div class="challenge-stat best-stat">
+        <span class="label">最高纪录</span>
+        <span class="value" id="challengeBest">0</span>
+      </div>
+    </div>
+
+    <!-- Main Interactive Stage -->
+    <main class="stage-wrap" id="stageWrap">
+      <div class="bear-shadow" id="bearShadow" aria-hidden="true"></div>
+      <canvas id="glCanvas" class="stage-canvas bear-layer" aria-label="自嘲熊弹屁股互动区域"></canvas>
+      <canvas id="fxCanvas" class="stage-canvas fx-layer" aria-hidden="true"></canvas>
+
+      <!-- Switchable Pointer Tool Dock -->
+      <div class="tool-dock" id="toolDock" role="group" aria-label="切换道具指针">
+        <button class="tool-btn active" data-tool="finger" title="黄色小手指 (快捷键 1)">
+          <img class="tool-thumb" id="thumbFinger" alt="" aria-hidden="true" />
+          <span>小手指</span>
+        </button>
+        <button class="tool-btn" data-tool="whip" title="小皮鞭 (快捷键 2)">
+          <img class="tool-thumb" id="thumbWhip" alt="" aria-hidden="true" />
+          <span>小皮鞭</span>
+        </button>
+        <button class="tool-btn" data-tool="foxtail" title="狗尾草 · 滑过也能挠痒痒 (快捷键 3)">
+          <img class="tool-thumb" id="thumbFoxtail" alt="" aria-hidden="true" />
+          <span>狗尾草</span>
+        </button>
+      </div>
+
+      <!-- Floating Combo & Fever Badge -->
+      <div class="combo-badge hidden" id="comboBadge" aria-live="polite">
+        <span class="combo-num" id="comboNum">x2</span>
+        <span class="combo-label" id="comboLabel">Q弹连击!</span>
+      </div>
+
+      <!-- Subtle First-Visit Prompt -->
+      <div class="start-hint" id="startHint">
+        <img class="hint-finger-icon" id="hintFingerIcon" alt="" aria-hidden="true" />
+        <span>用黄色小手指戳一下屁股！</span>
+      </div>
+
+      <!-- Custom Animated Yellow Finger Pointer -->
+      <div class="finger-cursor" id="fingerCursor" aria-hidden="true">
+        <img id="fingerCursorImg" alt="" draggable="false" />
+      </div>
+
+      <!-- Challenge Start Prompt -->
+      <div class="challenge-ready-pill hidden" id="challengeReadyPill">
+        拍一下屁股立刻开始计时！
+      </div>
+
+      <!-- Challenge Result Modal -->
+      <div class="result-overlay hidden" id="resultOverlay" role="dialog" aria-modal="true" aria-labelledby="resultTitle">
+        <div class="result-card">
+          <div class="result-tag" id="resultRankTag">🍡 麻薯学徒</div>
+          <h2 id="resultTitle">时间到！</h2>
+          <div class="result-big-score">
+            <span id="resultScoreNum">0</span>
+            <small>下</small>
+          </div>
+          <p class="result-sub" id="resultSub">手速 0.0 下/秒 · 屁股已经 Q 弹到发光</p>
+          <div class="result-record-badge hidden" id="resultNewRecord">✨ 新纪录达成！</div>
+          <div class="result-actions">
+            <button class="primary-btn" id="retryChallengeBtn">再来一局</button>
+            <button class="ghost-btn" id="backToFreeBtn">回到自由拍拍</button>
+          </div>
+        </div>
+      </div>
+    </main>
+
+    <!-- Bottom Tactile Dock -->
+    <footer class="hud-bottom">
+      <div class="preset-group" role="group" aria-label="Q弹手感">
+        <button class="preset-btn active" data-preset="pudding">
+          <span class="preset-emoji">🍮</span><span>布丁</span>
+        </button>
+        <button class="preset-btn" data-preset="mochi">
+          <span class="preset-emoji">🍡</span><span>麻薯</span>
+        </button>
+        <button class="preset-btn" data-preset="jelly">
+          <span class="preset-emoji">🫧</span><span>果冻</span>
+        </button>
+        <button class="preset-btn" data-preset="boing">
+          <span class="preset-emoji">⚡</span><span>超弹</span>
+        </button>
+      </div>
+
+      <div class="dock-right">
+        <div class="meter-pill" title="当前手感热度">
+          <span class="meter-label">弹力</span>
+          <div class="meter-track">
+            <div class="meter-fill" id="energyFill"></div>
+          </div>
+        </div>
+        <button class="mini-btn" id="autoPatBtn" title="自动连拍">自动拍</button>
+        <span class="tip-text">点击拍打 · 按住揉捏 · 空格弹一下</span>
+      </div>
+    </footer>
+  </div>
+
+  <script src="assets/bear-data.js"></script>
+  <script src="audio.js"></script>
+  <script src="physics.js"></script>
+  <script src="game.js"></script>
+</body>
+</html>
